@@ -1,0 +1,31 @@
+# Apache 配置示例
+# 将配置添加到 Apache 的 VirtualHost 配置中
+
+<VirtualHost *:80>
+    ServerName 10.18.10.47  # 替换为您的域名或IP
+    DocumentRoot /path/to/realtime-digital-human-vue-demo/dist
+
+    # 处理 /digit/ 路径
+    <Directory "/path/to/realtime-digital-human-vue-demo/dist">
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+        
+        # 启用 URL 重写
+        RewriteEngine On
+        
+        # 如果请求的是文件或目录，直接返回
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteCond %{REQUEST_FILENAME} !-d
+        
+        # 否则重定向到 /digit/index.html
+        RewriteRule ^digit/(.*)$ /digit/index.html [L]
+    </Directory>
+
+    # 如果直接访问根路径，重定向到 /digit/
+    RewriteEngine On
+    RewriteRule ^$ /digit/ [R=301,L]
+    
+    # 其他路径也重定向到 /digit/
+    RewriteRule ^(?!digit/)(.*)$ /digit/$1 [R=301,L]
+</VirtualHost>

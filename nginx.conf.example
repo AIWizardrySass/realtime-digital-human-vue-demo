@@ -1,0 +1,62 @@
+# Nginx 配置示例
+# 将文件放在 /etc/nginx/sites-available/ 或 /etc/nginx/conf.d/
+# 然后创建软链接: ln -s /etc/nginx/sites-available/digital-human /etc/nginx/sites-enabled/
+# 修改后执行: sudo nginx -t 检查配置，然后 sudo nginx -s reload 重载配置
+#
+# 重要：请将下面的 /path/to/realtime-digital-human-vue-demo/dist 替换为实际的 dist 目录绝对路径
+# 例如：/var/www/digital-human/dist 或 /home/user/realtime-digital-human-vue-demo/dist
+
+server {
+    listen 80;
+    server_name 10.18.10.47;  # 替换为您的域名或IP
+
+    # 处理 /digit（无尾部斜杠）的重定向
+    location = /digit {
+        return 301 /digit/;
+    }
+
+    # 处理 /assets/ 路径（兼容旧构建，如果资源路径没有 /digit/ 前缀）
+    # 注意：这只是一个临时兼容方案，建议重新构建项目
+    location /assets/ {
+        alias /path/to/realtime-digital-human-vue-demo/dist/assets/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # 处理 /digit/ 路径下的所有请求
+    location /digit/ {
+        # 使用 alias 指向实际的 dist 目录
+        # 注意：alias 路径必须以 / 结尾
+        alias /path/to/realtime-digital-human-vue-demo/dist/;
+        
+        # 尝试查找文件，如果不存在则返回 index.html（用于 Vue Router）
+        try_files $uri $uri/ /digit/index.html;
+        
+        # 静态资源缓存配置
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webm|mp4)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+            access_log off;
+        }
+        
+        # HTML 文件不缓存
+        location ~* \.html$ {
+            expires -1;
+            add_header Cache-Control "no-cache, no-store, must-revalidate";
+        }
+    }
+
+    # 如果直接访问根路径，重定向到 /digit/
+    location = / {
+        return 301 /digit/;
+    }
+
+    # 处理其他路径，也重定向到 /digit/
+    location / {
+        return 301 /digit/;
+    }
+
+    # 错误页面
+    error_page 404 /digit/index.html;
+}
