@@ -11,14 +11,14 @@
   "dependencies": {
     "@bddh/starling-dhiframe": "^2.1.11",
     "element-plus": "^2.9.7",
-    "uuid": "^10.0.0",
+    "uuid": "^9.0.1",
     "vue": "^3.4.29"
   },
   "devDependencies": {
     "@types/node": "^25.0.10",
     "@vitejs/plugin-vue": "^5.0.5",
     "typescript": "^5.2.2",
-    "vite": "^4.5.9",
+    "vite": "^5.4.0",
     "vue-tsc": "^2.0.21"
   }
 }
